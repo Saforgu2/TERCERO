@@ -71,6 +71,7 @@ if __name__ == '__main__':
 2. Mezua ezabatu
 3. Saioa itxi eta irten
 ----------------------------'''.format(kop)
+		print(menua)
 		option = int(input('Sartu zure aukera? '))
 		if int(option) == 1:
 			mezuzenb = input('Zer mezu nahi duzu? ')
