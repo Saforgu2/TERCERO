@@ -1,0 +1,4 @@
+Gailu bateri heltzen zaioenean datagrama bat, SE-ak informazio hori berbidaliko du heltzen zaion
+portura.
+FireWall-ak erabakiko duu zein prozesuri emango dion datagrama hori (ssh, http, ...). Honela prozesuen
+karga gutxitzen da, sistema dei gutxiago.

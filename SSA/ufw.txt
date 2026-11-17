@@ -1,0 +1,8 @@
+ufw status
+iptables -L
+ufw enable
+iptables -L
+ufw status verbose
+ufw disable
+
+

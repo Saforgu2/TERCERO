@@ -1,0 +1,6 @@
+hostname
+nano /etc/hostname
+nano /etc/hosts
+nano /etc/network/interfaces -> .111, .222-ra pasatu
+
+lxde o xfce4
