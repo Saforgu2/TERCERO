@@ -79,6 +79,10 @@ class LD_OTS:
         for ibyte, byte in enumerate(h):
             bits = format(byte, 'b').zfill(8)
             for ibit, bit in enumerate(bits):
-                s.append(self.public[int(bit)][ibyte*8 + ibit])
-        print(s)
+                index = ibyte * 8 + ibit
+                if H(s[index]) != self.public[int(bit)][index]:
+                    return False
+
+        return True
+
 
