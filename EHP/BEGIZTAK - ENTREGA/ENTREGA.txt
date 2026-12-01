@@ -1,0 +1,7 @@
+Ariketak hurrengo direktorioan egin dira:
+/home/ehp02/bektorialak/1-entrega
+
+E2. matbider.c:
+1.Atala: matbider.c
+2.Atala: matbider_2.c
+3.Atala: matbider_3.c
