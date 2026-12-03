@@ -9,12 +9,12 @@ MAX_MSG_LENGTH = 255
 MAX_USER_LENGTH = 16
 PORT = 50001
 
-ERR_UNKNOWN = 0
-ERR_FULL = 1
-ERR_FORBIDDEN = 2
-ERR_LONG = 3
-ERR_ALREADY_USED = 4
-ERR_MSG_LONG = 5
+ERR_UNKNOWN = '0'
+ERR_FULL = '1'
+ERR_FORBIDDEN = '2'
+ERR_LONG = '3'
+ERR_ALREADY_USED = '4'
+ERR_MSG_LONG = '5'
 
 forbidden_chars = [' ']
 
@@ -31,10 +31,15 @@ class ChatProtocol(LineReceiver):
 
         mezua = 'USR' + ' '.join(self.factory.protocols)
         self.sendLine(mezua.encode('utf8'))
+        return
 
     def connectionLost(self, reason):
         #IKASLEAK BETETZEKO
-        return NULL
+        if self.name is not None:
+            del self.factory.protocols[self.name]
+            for erab in self.factory.protocols.values():
+                erab.sendLine(('OUT' + self.name).encode('utf8'))
+
     
     def lineReceived(self, line):
         #IKASLEAK BETETZEKO
@@ -56,14 +61,15 @@ class ChatProtocol(LineReceiver):
                     self.factory.protocols[izena] = self
             elif jaso.startswith('MSG'):
                 mezua = jaso[3:]
-                if len(mezua) >= MAX_MSG_LENGTH:
+                if len(mezua) > MAX_MSG_LENGTH:
                     self.sendLine(('-' + ERR_MSG_LONG).encode('utf8'))
                 else:
                     self.sendLine(('+').encode('utf8'))
                     for erab in self.factory.protocols.values():
-                        temp = 'MSG' + self.name + mezua
+                        temp = 'MSG' + self.name + ' ' + mezua
                         erab.sendLine(temp.encode('utf8'))
-
+            else:
+                self.sendLine(('-' + ERR_UNKNOWN).encode('utf8'))
 
         except UnicodeDecodeError:
             self.sendLine(('-' + ERR_UNKNOWN).encode('utf8'))
