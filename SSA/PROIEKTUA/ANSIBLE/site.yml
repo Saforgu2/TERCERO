@@ -1,0 +1,106 @@
+---
+- name: Zerbitzari kudeatuen konfigurazioa
+  hosts: zerbitzariak
+  become: true
+  tasks:
+    - name: Paketeak instalatu
+      ansible.builtin.apt:
+        name: [chrony, prometheus-node-exporter]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Zerbitzuak aktibatu eta martxan jarri
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop: [chrony, prometheus-node-exporter]
+
+    - name: Root-en SSH sarbidea ezgaitu
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PermitRootLogin'
+        line: 'PermitRootLogin no'
+        validate: '/usr/sbin/sshd -t -f %s'
+      notify: Berrabiarazi SSH
+
+    - name: Ziurtatu /etc/ansible existitzen dela
+      ansible.builtin.file:
+        path: /etc/ansible
+        state: directory
+        owner: root
+        group: root
+        mode: "0766"
+
+    - name: Ziurtatu log fitxategia existitzen dela
+      ansible.builtin.file:
+        path: /etc/ansible/log
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Ongietorri mezua
+      ansible.builtin.copy:
+        content: "Gailu hau Ansible bidez kudeatzen da. Ez editatu eskuz.\n"
+        dest: /etc/ansible/log
+        mode: "0644"
+
+  handlers:
+    - name: Berrabiarazi SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
+
+- name: Monitorizazio zerbitzaria
+  hosts: monitorizazioa
+  become: true
+  tasks:
+    - name: Prometheus instalatu
+      ansible.builtin.apt:
+        name: [prometheus]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Prometheus konfiguratu
+      ansible.builtin.template:
+        src: templates/prometheus.yml.j2
+        dest: /etc/prometheus/prometheus.yml
+        mode: "0644"
+      notify: Berrabiarazi Prometheus
+
+    - name: Prometheus martxan jarri
+      ansible.builtin.service:
+        name: prometheus
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Berrabiarazi Prometheus
+      ansible.builtin.service:
+        name: prometheus
+        state: restarted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
