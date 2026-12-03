@@ -138,7 +138,6 @@ def verify(pk, digest, signature):
         return False
 
     indices = message_indices(digest)
-    print(indices)
 
     roots = b''
     for t, index in enumerate(indices):
@@ -149,7 +148,12 @@ def verify(pk, digest, signature):
 
         node = hash_leaf(secret)
         for sibling in path:
-            node = hash_node(node, sibling)
+            if index % 2 == 0:
+                node = hash_node(node, sibling)
+            else:
+                node = hash_node(sibling, node)
+            index = index // 2
+
         roots += node
         
     return H(roots) == pk
