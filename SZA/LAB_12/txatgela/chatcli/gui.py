@@ -424,7 +424,7 @@ class App(object):
                           highlightbackground='white', relief=FLAT)
         fr_config.grid(row=0, column=0, padx=5, pady=1, sticky=W+E)
 
-        image = Image.open(conf['icon']).resize((40, 40), Image.LANCZOS)
+        image = Image.open(conf['icon']).resize((40, 40), Image.ANTIALIAS) #LANCZOS
         self.image = ImageTk.PhotoImage(image)
         self.lbl_image = Label(fr_config, image=self.image)
         self.lbl_image.grid(row=0, column=0, rowspan=3, padx=5, pady=5,
