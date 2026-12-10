@@ -23,7 +23,7 @@ class ChatProtocol(LineReceiver):
         else:
             self.timer = reactor.callLater(5, self.sendNOP)
             userlist = " ".join(self.factory.protocols.keys()).encode("utf-8")
-            ftr = "FTR0 1 1 0".encode('utf8')
+            ftr = "FTR0 1 1 1".encode('utf8')
             self.sendLine(ftr)
             self.sendLine(b"USR" + userlist)
 
@@ -67,7 +67,9 @@ class ChatProtocol(LineReceiver):
                 self.sendLine(b"+")
         elif line.startswith("WRT") and self.name:
             self.broadcastMessage("WRT" + self.name)
-        # elif line.startswith("MSG") and self.name:
+        elif line.startswith("TLS") and self.name:
+            self.sendLine("+".encode("utf8"))
+            self.transport.startTLS(self.factory.ctx, self.factory)
         else:
             self.sendLine(b"-0")
 
@@ -80,9 +82,15 @@ class ChatProtocol(LineReceiver):
         self.sendLine("NOP".encode("utf8"))
         self.timer = reactor.callLater(5, self.sendNOP)
 
+class ServerTLSContext(ssl.DefaultOpenSSLContextFactory):
+    def __init__(self, *args, **kw):
+        kw['sslmethod'] = SSL.TLSv1_2_METHOD
+        ssl.DefaultOpenSSLContextFactory.__init__(self, *args, **kw)
+
 class ChatFactory(Factory):
     def __init__(self):
         self.protocols = {}
+        self.ctx = ServerTLSContext(privateKeyFileName='cert.key',certificateFileName='cert.crt')
 
     def buildProtocol(self, addr):
         return ChatProtocol(self)
